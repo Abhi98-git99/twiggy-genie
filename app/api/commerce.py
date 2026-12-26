@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 
 from app.api.deps import DB, AnyUser, WebUser
 from app.db.engine import Session
-from app.domain import checkout, orders, schemas, search, services, status
+from app.domain import browse, checkout, orders, schemas, search, services, status
 from app.runtime import catalogue
 
 router = APIRouter(prefix="/api")
@@ -40,14 +40,14 @@ async def search_restaurants(
         min_spice,
         max_spice,
     )
-    return await services.search_restaurants(
+    return await browse.search_restaurants(
         db, catalogue(), user_id, filters, exclude_allergens, limit
     )
 
 
 @router.get("/restaurants/{restaurant_id}/menu", response_model=schemas.MenuResult)
 async def menu(restaurant_id: str, user_id: AnyUser, db: DB):
-    return await services.get_menu(db, catalogue(), user_id, restaurant_id)
+    return await browse.get_menu(db, catalogue(), user_id, restaurant_id)
 
 
 class CartAdd(BaseModel):

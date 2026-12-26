@@ -16,7 +16,7 @@ from pydantic import Field
 
 from app.config import settings
 from app.db.engine import Session
-from app.domain import accounts, checkout, orders, schemas, search, services
+from app.domain import accounts, browse, checkout, orders, schemas, search, services
 from app.runtime import catalogue
 
 
@@ -82,7 +82,7 @@ async def search_restaurants(
         max_spice,
     )
     async with Session() as db:
-        return await services.search_restaurants(
+        return await browse.search_restaurants(
             db, catalogue(), user_id(), filters, exclude_allergens, limit
         )
 
@@ -91,7 +91,7 @@ async def search_restaurants(
 async def get_menu(restaurant_id: str) -> schemas.MenuResult:
     """All dishes of one restaurant, each marked allowed or blocked (with reasons) for this user."""
     async with Session() as db:
-        return await services.get_menu(db, catalogue(), user_id(), restaurant_id)
+        return await browse.get_menu(db, catalogue(), user_id(), restaurant_id)
 
 
 @mcp.tool(annotations=WRITE)
