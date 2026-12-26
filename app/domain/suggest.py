@@ -12,6 +12,7 @@ from app.db.models import Cart
 from app.domain import guards, search, weather
 from app.domain.catalogue import Catalogue
 from app.domain.services import get_profile, rules_for
+from app.domain.types import CITIES
 
 IST = timezone(timedelta(hours=5, minutes=30))  # every city we serve is in India
 LIMIT = 3
@@ -68,13 +69,18 @@ def headline(meal: str, now: weather.Weather | None, city: str) -> str:
 
 
 async def suggestions(
-    db: AsyncSession, catalogue: Catalogue, user_id: int, moment: datetime | None = None
+    db: AsyncSession,
+    catalogue: Catalogue,
+    user_id: int,
+    moment: datetime | None = None,
+    reported: weather.Weather | None = None,
 ) -> dict:
     profile = await get_profile(db, user_id)
     cart = await db.scalar(select(Cart).where(Cart.user_id == user_id))
     rules = rules_for(profile, cart)
     meal = meal_at(moment or datetime.now(UTC))
-    now = await weather.current(profile.city)
+    # `reported` is what the browser fetched when the weather service refused the server.
+    now = await weather.current(profile.city) or reported
     # Weather first (at most two places), then the time of day fills the rest.
     picks = pick(
         catalogue,
@@ -87,6 +93,7 @@ async def suggestions(
         "meal": meal,
         "weather": {"temperature": now.temperature, "condition": now.condition} if now else None,
         "weather_error": None if now else weather.last_error,
+        "city_centre": CITIES[profile.city],
         "headline": headline(meal, now, profile.city),
         "picks": [
             {

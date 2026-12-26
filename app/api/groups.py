@@ -2,12 +2,12 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header, Request
+from fastapi import APIRouter, Depends, Header, Query, Request
 from pydantic import BaseModel, Field
 
 from app.api import ratelimit
 from app.api.deps import COOKIE, DB, AnyUser, WebUser
-from app.domain import accounts, group_checkout, groups, suggest
+from app.domain import accounts, group_checkout, groups, suggest, weather
 from app.runtime import catalogue
 
 router = APIRouter(prefix="/api")
@@ -45,8 +45,17 @@ class Place(BaseModel):
 
 
 @router.get("/suggestions")
-async def suggestions(user_id: AnyUser, db: DB):
-    return await suggest.suggestions(db, catalogue(), user_id)
+async def suggestions(
+    user_id: AnyUser,
+    db: DB,
+    temperature: float | None = Query(None, ge=-20, le=55),
+    weather_code: int | None = Query(None, ge=0, le=99),
+):
+    reported = None
+    if temperature is not None and weather_code is not None:
+        condition = weather.condition_for(weather_code, temperature)
+        reported = weather.Weather(temperature, condition)
+    return await suggest.suggestions(db, catalogue(), user_id, reported=reported)
 
 
 @router.post("/groups")

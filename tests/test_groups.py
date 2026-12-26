@@ -110,3 +110,12 @@ def test_outsiders_see_no_menu_and_add_nothing(server):
     assert outsider.http.get(f"/api/groups/{code}/menu").status_code == 403
     assert outsider.add(code, VEG_DISH).status_code == 403
     assert outsider.http.get("/api/groups/nothing").status_code == 404
+
+
+def test_suggestions_use_the_weather_the_browser_reports(server):
+    host = Person(server).signup()
+    reported = {"temperature": 36, "weather_code": 0}
+    found = host.http.get("/api/suggestions", params=reported).json()
+    assert found["weather"]["condition"] == "hot" and "36" in found["headline"]
+    silly = {"temperature": 900, "weather_code": 0}
+    assert host.http.get("/api/suggestions", params=silly).status_code == 422

@@ -16,6 +16,7 @@ PAGES = ("/", "/login", "/signup", "/profile", "/connect", "/group", "/group/{co
 HEADERS = {
     "Content-Security-Policy": (
         "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
+        "connect-src 'self' https://api.open-meteo.com; "
         "frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
     ),
     "X-Content-Type-Options": "nosniff",

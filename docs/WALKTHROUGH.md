@@ -122,7 +122,7 @@ model calls actually used.
   row lock.
 - **Why not reuse the normal cart?** A cart obeys one person's rules. A vegetarian host would
   block a friend's chicken.
-- **How are suggestions chosen?** [pick](../app/domain/suggest.py#L42) is a pure function:
+- **How are suggestions chosen?** [pick](../app/domain/suggest.py#L43) is a pure function:
   one dish per wanted word, each from a different restaurant, after diet and allergy filtering.
 - **Why does "suggest something" skip the model?** It needs no understanding, so code answers it;
   [the pattern](../app/agent/suggesting.py#L10) must match the whole message.

@@ -175,8 +175,10 @@ For the browser test, set `E2E_CHANNEL=msedge` or `chrome` to use an installed b
   happened, not that a human said yes. Genie can, because code reads the "yes".
 - The free Gemini tier allows 15 requests per minute and a chat turn uses 2 to 4, so several
   people chatting at once will hit it. A fallback provider can be set with `LLM_FALLBACK_*`.
-- Suggestions send the city centre's coordinates to Open-Meteo; if it is down they go by time
-  alone. Set `WEATHER_URL=` to turn weather off.
+- Suggestions send the city centre's coordinates to Open-Meteo. It refuses the free host's shared
+  address (429), so the visitor's browser then asks it directly, and Open-Meteo sees their IP.
+  In the chat (`suggest something`) the live site therefore goes by time of day only.
+  `WEATHER_URL=` turns off the server's own lookup.
 - A group link works for 2 hours, for up to 10 people. Anyone with the link can join.
 - Rate limits are kept in memory, for one server process.
 - Restrictions said in chat stay on the cart until the order is placed or the user presses

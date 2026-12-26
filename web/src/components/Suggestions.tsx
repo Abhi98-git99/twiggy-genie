@@ -10,14 +10,37 @@ type Pick = {
   order_text: string;
 };
 
-type Found = { headline: string; weather: object | null; picks: Pick[] };
+type Found = {
+  headline: string;
+  weather: object | null;
+  weather_error: string | null;
+  city_centre: [number, number];
+  picks: Pick[];
+};
+
+/** The free weather service limits shared hosts, so the browser asks when the server cannot. */
+async function load(): Promise<Found> {
+  const found = await api<Found>("/api/suggestions");
+  if (found.weather || !found.weather_error) return found;
+  const [latitude, longitude] = found.city_centre;
+  const url =
+    "https://api.open-meteo.com/v1/forecast?current=temperature_2m,weather_code" +
+    `&latitude=${latitude}&longitude=${longitude}`;
+  try {
+    const { current } = await (await fetch(url, { referrerPolicy: "no-referrer" })).json();
+    const query = `temperature=${current.temperature_2m}&weather_code=${current.weather_code}`;
+    return await api<Found>(`/api/suggestions?${query}`);
+  } catch {
+    return found; // suggestions by time of day are still useful
+  }
+}
 
 /** Ideas for right now, chosen by the server from the time, the weather and your diet. */
 export function Suggestions({ onPick }: { onPick: (text: string) => void }) {
   const [found, setFound] = useState<Found | null>(null);
 
   useEffect(() => {
-    api<Found>("/api/suggestions").then(setFound, () => setFound(null));
+    load().then(setFound, () => setFound(null));
   }, []);
 
   if (!found || found.picks.length === 0) return null;
