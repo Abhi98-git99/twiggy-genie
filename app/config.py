@@ -29,7 +29,12 @@ class Settings(BaseSettings):
     @property
     def sqlalchemy_url(self) -> str:
         """Neon gives a postgresql:// URL; SQLAlchemy needs to know the driver is psycopg 3."""
-        _, rest = self.database_url.split("://", 1)
+        scheme, separator, rest = self.database_url.strip().partition("://")
+        if not separator or not scheme.startswith("postgres"):
+            # Never print the value: it holds the password.
+            raise ValueError(
+                "DATABASE_URL must start with postgresql:// (no quotes, no 'psql', no 'NAME=')."
+            )
         return f"postgresql+psycopg://{rest}"
 
     @property

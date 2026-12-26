@@ -18,8 +18,15 @@ def run(coroutine):
     return asyncio.run(coroutine)
 
 
+def step(text: str) -> None:
+    """Startup progress, so a stuck deploy shows where it stopped."""
+    print(f"startup: {text}", flush=True)
+
+
 async def prepare_and_serve() -> None:
+    step("seeding the catalogue")
     await seed()
+    step(f"starting the server on port {settings.port}")
     server = uvicorn.Server(
         uvicorn.Config("app.main:app", host="0.0.0.0", port=settings.port, access_log=True)
     )
@@ -27,6 +34,7 @@ async def prepare_and_serve() -> None:
 
 
 def main() -> None:
+    step("migrating the database")
     command.upgrade(Config("alembic.ini"), "head")
     run(prepare_and_serve())
 
