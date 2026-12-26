@@ -1,0 +1,20 @@
+name: Inspector order
+# Run by hand: places one order on a deployed server through the MCP Inspector CLI.
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Server to order from
+        default: https://twiggy-genie-sygr.onrender.com
+
+jobs:
+  order:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: bash scripts/inspector_order.sh "$URL"
+        env:
+          URL: ${{ inputs.url }}
