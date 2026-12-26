@@ -15,6 +15,13 @@ HINGLISH = re.compile(
 )
 
 
+def redact(data: dict) -> dict:
+    """The browser never needs the confirmation id; code holds it."""
+    return {
+        k: ("(held by the app)" if k == "confirmation_id" and v else v) for k, v in data.items()
+    }
+
+
 class Turn:
     """One user message. `emit` sends events to the browser; `state` persists between turns."""
 
@@ -42,7 +49,7 @@ class Turn:
             {
                 "id": call_id,
                 "name": name,
-                "args": arguments,
+                "args": redact(arguments),
                 "summary": trace.describe(name, arguments),
             },
         )
@@ -54,7 +61,7 @@ class Turn:
                 "name": name,
                 "ok": bool(result.get("ok")),
                 "summary": trace.outcome(name, result),
-                "result": result,
+                "result": redact(result),
             },
         )
         if result.get("cart") and name != "preview_order":
@@ -97,7 +104,7 @@ class Turn:
         preview = None
 
         for _ in range(MAX_STEPS):
-            offered = tools + ([ASK_USER] if may_ask and not preview else [])
+            offered = tools + ([ASK_USER] if may_ask else [])
             reply = await self._model(messages, offered)
             if not reply.tool_calls:
                 break
@@ -129,6 +136,8 @@ class Turn:
                         "content": json.dumps(result, ensure_ascii=False),
                     }
                 )
+            if preview:
+                break  # the code writes the summary and asks for the yes
         self.state["asked"] = False
         if preview:
             self._offer(preview)
