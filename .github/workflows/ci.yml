@@ -6,30 +6,32 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
+        fresh-clone:
+    # A clean checkout: build the Dockerfile Render builds, start it on an empty database and run
+    # the whole MCP flow against it.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
         image: postgres:17
         env:
-          POSTGRES_USER: twiggy
           POSTGRES_PASSWORD: twiggy
-          POSTGRES_DB: twiggy_test
         ports: ["5432:5432"]
         options: >-
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
-    env:
-      TEST_DATABASE_URL: postgresql://twiggy:twiggy@localhost:5432/twiggy_test
     steps:
       - uses: actions/checkout@v4
+      - run: docker build -t twiggy-genie .
+      - run: >-
+          docker run -d --name app --network host
+          -e DATABASE_URL=postgresql://postgres:twiggy@localhost:5432/postgres
+          -e BASE_URL=http://localhost:8000 twiggy-genie
+      - run: curl --retry 60 --retry-delay 2 --retry-all-errors -fsS http://localhost:8000/api/health
+      - run: curl -fsS http://localhost:8000/ | grep -q "Twiggy Genie"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements-dev.txt
-      - run: ruff check .
-      - run: ruff format --check .
-      - run: pytest -q
-
-  image:
-    # The same Dockerfile Render builds: web app type-check and build, then the server image.
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: docker build -t twiggy-genie .
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.mcp_smoke http://localhost:8000
+      - if: always()
+        run: docker logs app

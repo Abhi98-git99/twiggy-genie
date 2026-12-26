@@ -10,10 +10,10 @@ A new session can continue from this file together with `docs/BUILD_PROMPT.md`.
 | 1 Data, domain, guards | 100 | |
 | 2 Auth, carts, orders, REST | 100 | |
 | 3 MCP server | 90 | smoke test passes live; Inspector order still to run |
-| 4 Genie and evals | 80 | baseline saved: 37/56, 0 violations, mostly quota errors |
-| 5 Web app | 85 | browser tests pass locally; live run in progress |
-| 6 Bonus and hardening | 75 | Hinglish, voice, headers in place |
-| 7 Final evals and docs | 10 | README, ARCHITECTURE, WALKTHROUGH, final eval |
+| 4 Genie and evals | 85 | agent done; a clean eval run is still needed |
+| 5 Web app | 95 | live: desktop passed; mobile rerun in progress |
+| 6 Bonus and hardening | 90 | Hinglish, voice, headers, rate limits |
+| 7 Final evals and docs | 45 | docs written; final live eval and fresh-clone check left |
 <!-- status:end -->
 
 ## Where things are
