@@ -32,9 +32,11 @@ def main() -> None:
     table = text.split("<!-- status:start -->")[1].split("<!-- status:end -->")[0]
     rows = re.findall(r"^\| (\d[^|]*?) \| (\d+) \| ([^|]*?) ?\|$", table, re.M)
     total = round(sum(int(p) for _, p, _ in rows) / len(rows))
-    print(f"\nOverall  [{bar(total)}] {total}%\n")
+    complete = sum(p == "100" for _, p, _ in rows)
+    print()
     for name, percent, note in rows:
         print(f"{name:<30} [{bar(int(percent), 16)}] {percent:>3}%  {note}")
+    print(f"\n{'TOTAL':<30} [{bar(total)}] {total}%  {complete} of {len(rows)} phases complete")
     print(f"\nLast commit : {git('log', '-1', '--format=%h %s')}")
     print(f"Uncommitted : {len(git('status', '--short').splitlines())} files")
     print(f"Live site   : {LIVE} ({live()})")

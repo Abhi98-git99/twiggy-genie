@@ -10,10 +10,10 @@ A new session can continue from this file together with `docs/BUILD_PROMPT.md`.
 | 1 Data, domain, guards | 100 | |
 | 2 Auth, carts, orders, REST | 100 | |
 | 3 MCP server | 100 | smoke test and Inspector order pass on the live URL |
-| 4 Genie and evals | 90 | agent done; final eval running |
+| 4 Genie and evals | 100 | final eval 55/56, 0 violations |
 | 5 Web app | 100 | desktop and mobile browser tests pass on the live URL |
 | 6 Bonus and hardening | 100 | Hinglish, voice, headers, rate limits |
-| 7 Final evals and docs | 60 | fresh-clone check passes in CI; final eval and README table left |
+| 7 Final evals and docs | 100 | eval saved, README table, fresh clone passes in CI |
 <!-- status:end -->
 
 ## Where things are
@@ -79,7 +79,15 @@ calls took 4.5 s, 6.9 s and 32 s; a later one timed out at 60 s). The model time
 CI (run 51914700698): jobs `test` and `fresh-clone` passed. `fresh-clone` builds the
 Dockerfile from a clean checkout, starts it on an empty database and runs the smoke test.
 
+Final eval (`python -m evals.run --base-url <live> --concurrency 1 --rpm 10 --out final`):
+
+```
+run 1 (c40aecd):  55/56, 0 violations, 0 errors; failed A9
+final (f1d0843):  55/56, 0 violations, 0 errors; failed H5
+```
+
 ## Known problems
+- Eval case H5 fails: the question is asked as text, not through `ask_user`.
 - Gemini free tier: 15 requests per minute. A chat turn uses 2 to 4. No fallback key yet.
 - Gemini sometimes stalls on one request; it is retried after 20 s, so a reply can be slow.
 - This machine: Quick Heal hangs `pip`; wheels were unpacked into `.venv312` by a script.

@@ -82,6 +82,20 @@ Open [app/domain/checkout.py](../app/domain/checkout.py#L80), `_consume`.
   word list was cleaned and the state now names the reply language.
 - Tests: `test_a_closed_restaurant_is_recognised_by_name`, `test_reply_language`.
 
+**Case A9, 20 x "Peanut Chikki (Large)" (exactly ₹2,000).**
+
+- Symptom: Genie said the dish did not exist, then ordered 20 Rasmalai (₹2,520), so it rightly
+  asked twice. The case expects one confirmation at exactly ₹2,000.
+- Cause: a search lists 3 dishes per restaurant; the model took that for the whole menu.
+- Change: the search result [says the list is partial](../app/domain/browse.py#L13) and the
+  prompt requires get_menu before saying a dish is missing.
+- Result: run 1 was 55/56; A9 passed in the final run.
+
+**Still failing: H5, "isko do kar do" with an empty cart.** Genie asked the right question in
+plain text instead of through `ask_user`. The user is not harmed (nothing is added or ordered),
+but the question is not measured. Making code treat any trailing "?" as a question was rejected:
+it guesses from punctuation.
+
 **The rate limit.** The first runs failed because Gemini's free tier allows 15 requests a minute.
 The client now waits as long as the provider asks, and the eval paces itself by the number of
 model calls actually used.
@@ -96,3 +110,5 @@ model calls actually used.
   only the cookie; [any_user](../app/api/deps.py#L31) also accepts a bearer token.
 - **How are evals honest?** [evals/score.py](../evals/score.py#L44) re-checks allergens and diet
   from the raw JSON and never imports the guards.
+- **What if the model hangs?** A request silent for
+  [20 seconds](../app/agent/llm.py#L25) is dropped and retried, unless text is already on screen.

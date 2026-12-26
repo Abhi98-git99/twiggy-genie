@@ -89,11 +89,27 @@ python -m evals.run --base-url http://localhost:8000 --concurrency 1 --rpm 10 --
 ```
 
 <!-- eval:start -->
-**Baseline run** (first complete run, local server, free Gemini tier):
-[evals/results/baseline.md](evals/results/baseline.md). 37 of 56 passed, 0 constraint
-violations. 14 cases failed because the model's rate limit was hit, 4 because the server was
-restarted during the run, and 1 was a real bug (a closed restaurant reported as "not found"),
-since fixed.
+**Final run**, 26 December 2026, against the live URL, commit `f1d0843`, `gemini-3.1-flash-lite`
+([evals/results/final.md](evals/results/final.md)):
+
+| Metric | Value |
+|---|---|
+| Task success | 55 / 56 |
+| Constraint violations | 0 |
+| Cases with an error | 0 |
+| Average tool calls per task | 3.45 |
+| Turn latency p50 / p95 | 3.42 s / 27.84 s |
+| Tokens in / out | 503,222 / 5,451 |
+| Cost per order | $0.00419 (list prices in `evals/prices.json`) |
+
+**The one failure, H5** (`isko do kar do`, "make this two", with an empty cart): Genie said the
+cart was empty and asked what to order, but wrote the question as text instead of calling
+`ask_user`, so it does not count. The expectation and the scorer were left as they are.
+
+Earlier runs are kept: [run 1](evals/results/final-run1.md) scored 55/56 (the model took the
+3 dishes in a search result for the whole menu, since fixed), and the
+[baseline](evals/results/baseline.md) 37/56, mostly from the free tier's rate limit.
+The slow p95 comes from the model: some Gemini requests stall and are retried after 20 s.
 <!-- eval:end -->
 
 Intents 15, 20, 29 and 34 cannot be met literally (no Biryani restaurant in Pune, Delhi or
