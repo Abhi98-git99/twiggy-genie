@@ -16,6 +16,7 @@ from app.domain.types import CITIES
 log = logging.getLogger("genie.weather")
 CACHE_SECONDS = 30 * 60
 RETRY_SECONDS = 5 * 60
+TIMEOUT_SECONDS = 8  # the free service can be slow from the other side of the world
 RAIN_CODES = frozenset({*range(51, 68), *range(80, 83), *range(95, 100)})  # WMO weather codes
 HOT_FROM, COOL_UPTO = 32.0, 20.0
 
@@ -35,9 +36,11 @@ def condition_for(code: int, temperature: float) -> str:
 
 
 _cache: dict[str, tuple[float, Weather | None]] = {}
+last_error: str | None = None  # why the latest lookup failed; shown in the API response
 
 
 async def current(city: str) -> Weather | None:
+    global last_error
     if not settings.weather_url:
         return None
     expires, value = _cache.get(city, (0.0, None))
@@ -46,15 +49,18 @@ async def current(city: str) -> Weather | None:
     lat, lng = CITIES[city]
     params = {"latitude": lat, "longitude": lng, "current": "temperature_2m,weather_code"}
     try:
-        async with httpx.AsyncClient(timeout=3) as client:
+        async with httpx.AsyncClient(timeout=TIMEOUT_SECONDS) as client:
             response = await client.get(settings.weather_url, params=params)
             response.raise_for_status()
         now = response.json()["current"]
         temperature = float(now["temperature_2m"])
         value = Weather(temperature, condition_for(int(now["weather_code"]), temperature))
-        ttl = CACHE_SECONDS
+        ttl, last_error = CACHE_SECONDS, None
     except (httpx.HTTPError, KeyError, TypeError, ValueError) as error:
-        log.warning("weather unavailable: %s", type(error).__name__)
+        response = getattr(error, "response", None)
+        status = f" {response.status_code}" if response is not None else ""
+        last_error = type(error).__name__ + status
+        log.warning("weather unavailable: %s", last_error)
         value, ttl = None, RETRY_SECONDS
     _cache[city] = (time.monotonic() + ttl, value)
     return value

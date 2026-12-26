@@ -14,8 +14,8 @@ A new session can continue from this file together with `docs/BUILD_PROMPT.md`.
 | 5 Web app | 100 | desktop and mobile browser tests pass on the live URL |
 | 6 Bonus and hardening | 100 | Hinglish, voice, headers, rate limits |
 | 7 Final evals and docs | 100 | eval saved, README table, fresh clone passes in CI |
-| 9 Extra: group orders | 85 | tests pass locally (desktop and mobile); live check left |
-| 10 Extra: suggestions | 85 | tests pass locally, weather seen; live check left |
+| 9 Extra: group orders | 100 | browser test passes live on desktop and mobile |
+| 10 Extra: suggestions | 90 | live; weather not reaching the live server yet |
 <!-- status:end -->
 
 ## Where things are

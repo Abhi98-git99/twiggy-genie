@@ -1,18 +1,34 @@
+import { useState } from "react";
 import { api, type Cart } from "../api";
 
 type Props = { cart: Cart | null; onCart: (cart: Cart) => void; onCleared: () => void };
 
 export function CartPanel({ cart, onCart, onCleared }: Props) {
+  const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false);
   if (!cart) return <p className="text-muted">Loading your cart…</p>;
   const { constraints } = cart;
 
   async function setQuantity(dishId: string, quantity: number) {
-    const result = await api<{ cart: Cart }>(`/api/cart/items/${dishId}`, "PATCH", { quantity });
-    onCart(result.cart);
+    setBusy(true);
+    try {
+      const path = `/api/cart/items/${dishId}`;
+      const result = await api<{ ok: boolean; message: string; cart: Cart }>(path, "PATCH", {
+        quantity,
+      });
+      onCart(result.cart);
+      // A refusal (a spending limit, a closed restaurant) must be seen, not swallowed.
+      setNotice(result.ok ? "" : result.message);
+    } catch (error) {
+      setNotice((error as Error).message);
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function clear() {
     onCart((await api<{ cart: Cart }>("/api/cart", "DELETE")).cart);
+    setNotice("");
     onCleared();
   }
 
@@ -49,6 +65,7 @@ export function CartPanel({ cart, onCart, onCleared }: Props) {
                 <div className="mt-1 flex items-center gap-2">
                   <button
                     className="btn-quiet !min-h-8 !px-3"
+                    disabled={busy}
                     aria-label={`One less ${item.name}`}
                     onClick={() => setQuantity(item.dish_id, item.quantity - 1)}
                   >
@@ -57,6 +74,7 @@ export function CartPanel({ cart, onCart, onCleared }: Props) {
                   <span className="tabular-nums">{item.quantity}</span>
                   <button
                     className="btn-quiet !min-h-8 !px-3"
+                    disabled={busy}
                     aria-label={`One more ${item.name}`}
                     onClick={() => setQuantity(item.dish_id, item.quantity + 1)}
                   >
@@ -77,6 +95,11 @@ export function CartPanel({ cart, onCart, onCleared }: Props) {
             </p>
           ))}
         </>
+      )}
+      {notice && (
+        <p role="alert" className="mt-2 text-sm text-bad">
+          {notice}
+        </p>
       )}
       {(cart.items.length > 0 || constraints.max_total) && (
         <button className="btn-quiet mt-3" onClick={clear}>

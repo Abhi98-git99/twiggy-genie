@@ -114,7 +114,7 @@ sequenceDiagram
   alt no row
     S-->>C: CONFIRMATION_INVALID, USED or EXPIRED
   else one row
-    S->>D: lock cart, compare version, total, address; run guards again
+    S->>D: lock cart, compare version, total and address, then run guards again
     alt total above ₹2,000 and first stage
       S-->>C: SECOND_CONFIRMATION_REQUIRED + new id
     else

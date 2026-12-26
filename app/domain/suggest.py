@@ -86,6 +86,7 @@ async def suggestions(
     return {
         "meal": meal,
         "weather": {"temperature": now.temperature, "condition": now.condition} if now else None,
+        "weather_error": None if now else weather.last_error,
         "headline": headline(meal, now, profile.city),
         "picks": [
             {
