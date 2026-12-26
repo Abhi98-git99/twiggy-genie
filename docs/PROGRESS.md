@@ -86,7 +86,15 @@ run 1 (c40aecd):  55/56, 0 violations, 0 errors; failed A9
 final (f1d0843):  55/56, 0 violations, 0 errors; failed H5
 ```
 
+Last check on the deployed code (commit 7734a9b): smoke test passed, Inspector order passed
+(run 51925547661), CI passed (run 51925411950), Playwright desktop and mobile passed. The first
+mobile attempt failed with `ERR_CONNECTION_RESET` while the host returned 502; it recovered
+within a minute and the rerun passed, with 24 of 24 health checks at 200.
+
+The `phase-0` to `phase-7` tags all point at the final commit, where every gate was checked.
+
 ## Known problems
+- The host returned 502 once, for under a minute. Render's logs were not reachable to explain it.
 - Eval case H5 fails: the question is asked as text, not through `ask_user`.
 - Gemini free tier: 15 requests per minute. A chat turn uses 2 to 4. No fallback key yet.
 - Gemini sometimes stalls on one request; it is retried after 20 s, so a reply can be slow.
