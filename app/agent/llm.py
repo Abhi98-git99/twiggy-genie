@@ -3,6 +3,7 @@
 import asyncio
 import logging
 import random
+import re
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 
@@ -18,6 +19,7 @@ RETRYABLE = (
     openai.APIConnectionError,  # includes timeouts
 )
 BACKOFF_SECONDS = (2, 6, 14)
+MAX_WAIT = 30
 
 
 @dataclass
@@ -116,13 +118,20 @@ class LLM:
                 if reply.text:
                     raise  # part of the answer is already on screen; do not repeat it
                 if attempt < len(BACKOFF_SECONDS) and not _give_up_early(error, self):
-                    await asyncio.sleep(BACKOFF_SECONDS[attempt] + random.random())
+                    await asyncio.sleep(wait_for(error, attempt) + random.random())
                     attempt += 1
                 elif self.current + 1 < len(self.providers):
                     self.current += 1
                     attempt = 0
                 else:
                     raise
+
+
+def wait_for(error: Exception, attempt: int) -> float:
+    """At least our own backoff, and as long as the provider asks for, within reason."""
+    response = getattr(error, "response", None)
+    asked = re.search(r"retry in ([\d.]+)s", response.text) if response is not None else None
+    return min(MAX_WAIT, max(BACKOFF_SECONDS[attempt], float(asked[1]) if asked else 0))
 
 
 def _give_up_early(error: Exception, llm: LLM) -> bool:
