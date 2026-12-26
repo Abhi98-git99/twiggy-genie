@@ -1,6 +1,7 @@
 """The order flow, isolation and the confirmation id, against a running server."""
 
 from concurrent.futures import ThreadPoolExecutor
+from uuid import uuid4
 
 import httpx
 import pytest
@@ -137,7 +138,7 @@ def test_eval_token_validation(server):
 
 def test_web_accounts_and_token_rules(server):
     web = httpx.Client(base_url=server)
-    credentials = {"email": f"a{id(web)}@example.com", "password": "correct horse"}
+    credentials = {"email": f"a{uuid4().hex}@example.com", "password": "correct horse"}
     assert web.post("/api/auth/signup", json=credentials).status_code == 200
     assert web.post("/api/auth/signup", json=credentials).status_code == 409
     assert web.get("/api/me").json()["profile"] is None

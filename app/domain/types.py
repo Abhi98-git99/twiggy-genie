@@ -64,6 +64,14 @@ ALLERGEN_WORDS: dict[str, tuple[Allergen, ...]] = {
     "prawn": (Allergen.SHELLFISH,),
     "prawns": (Allergen.SHELLFISH,),
     "crab": (Allergen.SHELLFISH,),
+    # Hinglish
+    "moongfali": (Allergen.PEANUT,),
+    "mungfali": (Allergen.PEANUT,),
+    "doodh": (Allergen.DAIRY,),
+    "anda": (Allergen.EGG,),
+    "ande": (Allergen.EGG,),
+    "kaju": (Allergen.TREE_NUT,),
+    "badam": (Allergen.TREE_NUT,),
 }
 
 

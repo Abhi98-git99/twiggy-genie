@@ -1,0 +1,58 @@
+"""429 from the main provider: the real client switches to the fallback."""
+
+import json
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import pytest
+
+from app.agent.llm import LLM, Reply
+from app.config import settings
+
+CHUNK = {
+    "id": "1",
+    "object": "chat.completion.chunk",
+    "created": 1,
+    "model": "backup",
+    "choices": [{"index": 0, "delta": {"role": "assistant", "content": "hello"}}],
+}
+
+
+class Handler(BaseHTTPRequestHandler):
+    calls: list[str] = []
+
+    def do_POST(self):
+        self.rfile.read(int(self.headers["content-length"]))
+        Handler.calls.append(self.path)
+        if self.path.startswith("/limited"):
+            self.send_response(429)
+            self.end_headers()
+            return
+        self.send_response(200)
+        self.send_header("content-type", "text/event-stream")
+        self.end_headers()
+        self.wfile.write(f"data: {json.dumps(CHUNK)}\n\ndata: [DONE]\n\n".encode())
+
+    def log_message(self, *args):
+        pass
+
+
+@pytest.fixture
+def providers(monkeypatch):
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{server.server_port}"
+    monkeypatch.setattr(settings, "llm_base_url", f"{base}/limited")
+    monkeypatch.setattr(settings, "llm_fallback_api_key", "test")
+    monkeypatch.setattr(settings, "llm_fallback_base_url", f"{base}/backup")
+    monkeypatch.setattr(settings, "llm_fallback_model", "backup")
+    Handler.calls = []
+    yield
+    server.shutdown()
+
+
+async def test_rate_limited_primary_falls_back(providers):
+    pieces = [piece async for piece in LLM().stream([{"role": "user", "content": "hi"}], [])]
+    assert pieces[0] == "hello"
+    assert isinstance(pieces[-1], Reply) and pieces[-1].model == "backup"
+    assert [path.split("/")[1] for path in Handler.calls] == ["limited", "backup"]

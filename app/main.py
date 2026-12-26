@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from app.api import account, commerce
+from app.api import account, chat, commerce
 from app.config import settings
 from app.db.engine import engine
 from app.db.seed import load_catalogue
@@ -27,6 +27,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Twiggy Genie", lifespan=lifespan)
 app.include_router(account.router)
 app.include_router(commerce.router)
+app.include_router(chat.router)
 
 
 @app.exception_handler(LookupError)

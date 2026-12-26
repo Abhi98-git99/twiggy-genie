@@ -7,7 +7,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import Cart, CartItem, Profile
+from app.db.models import Cart, CartItem, Conversation, Profile
 from app.domain import guards, schemas, search
 from app.domain.catalogue import Catalogue
 from app.domain.eta import eta_minutes
@@ -223,6 +223,8 @@ async def clear_cart(db: AsyncSession, catalogue: Catalogue, user_id: int) -> sc
     profile = await get_profile(db, user_id)
     cart = await lock_cart(db, user_id)
     await reset_cart(db, cart)
+    for chat in await db.scalars(select(Conversation).where(Conversation.user_id == user_id)):
+        chat.state = {k: v for k, v in (chat.state or {}).items() if k not in ("said", "pending")}
     await db.commit()
     return schemas.CartResult(message="Cart cleared.", cart=cart_view(cart, [], profile, catalogue))
 
