@@ -103,7 +103,7 @@ on the live URL the smoke test, chat ordering, group orders and cart buttons pas
 - Open-Meteo answers 429 to Render, so only the web page shows weather, not `suggest something`.
 - The host returned 502 once, for under a minute. Render's logs were not reachable to explain it.
 - Eval case H5 fails: the question is asked as text, not through `ask_user`.
-- Gemini free tier: 15 requests per minute. A chat turn uses 2 to 4. No fallback key yet.
+- Gemini free tier: 15 requests per minute. A chat turn uses 2 to 4. Backup model: `gemini-3.5-flash-lite` (`LLM_FALLBACK_*`). It is also Google, so a Google outage stops both.
 - Gemini sometimes stalls on one request; it is retried after 20 s, so a reply can be slow.
 - This machine: Quick Heal hangs `pip`; wheels were unpacked into `.venv312` by a script.
 - This network's DNS refuses the Neon hostname; set `PGHOSTADDR` to reach it from here.

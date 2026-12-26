@@ -61,6 +61,14 @@ def add_tool_delta(calls: list[dict], delta: dict) -> None:
     call.update({key: value for key, value in delta.items() if value is not None})
 
 
+def for_provider(messages: list[dict], base_url: str) -> list[dict]:
+    """Gemini requires its signatures back on tool calls, whichever Gemini model it is.
+    Other providers reject fields they do not know."""
+    if "generativelanguage.googleapis.com" in base_url:
+        return messages
+    return without_extras(messages)
+
+
 def without_extras(messages: list[dict]) -> list[dict]:
     """Another provider rejects the first one's private fields."""
     clean = []
@@ -103,7 +111,9 @@ class LLM:
                 async with client:
                     chunks = await client.chat.completions.create(
                         model=model,
-                        messages=messages if self.current == 0 else without_extras(messages),
+                        messages=messages
+                        if self.current == 0
+                        else for_provider(messages, base_url),
                         tools=tools,
                         temperature=0.2,
                         stream=True,

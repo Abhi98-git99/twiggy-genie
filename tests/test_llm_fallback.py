@@ -72,3 +72,12 @@ async def test_stalled_stream_is_retried(providers, monkeypatch):
     pieces = [piece async for piece in LLM().stream([{"role": "user", "content": "hi"}], [])]
     assert pieces[0] == "hello"
     assert [path.split("/")[1] for path in Handler.calls] == ["stalls-once", "stalls-once"]
+
+
+def test_a_gemini_backup_keeps_the_signatures():
+    call = {"id": "1", "type": "function", "function": {}, "extra_content": {"google": "sig"}}
+    messages = [{"role": "assistant", "tool_calls": [call]}]
+    gemini = "https://generativelanguage.googleapis.com/v1beta/openai/"
+    assert llm.for_provider(messages, gemini) == messages
+    other = llm.for_provider(messages, "https://api.groq.com/openai/v1")
+    assert "extra_content" not in other[0]["tool_calls"][0]
