@@ -24,6 +24,13 @@ the model is fooled.
 2. Type `something spicy under ₹300 within 30 minutes` (or `kuch teekha 300 ke andar`).
 3. Press **Confirm** (or type `yes`) and watch the order move.
 
+## Test logins
+
+No account is stored in advance. Open the live app, choose **Sign up** and use any dummy email
+with a password of 8 characters or more, for example `reviewer@example.com`. No email is sent.
+If that address is taken, use another one. For API and MCP testing, see
+[Get a test token](#get-a-test-token).
+
 ## Features to try
 
 - **Group order:** **Group order** → pick a place → **Copy invite link** → open it in another
@@ -131,6 +138,24 @@ offered alternative and raises the quantity until the total passes ₹2,000.
 The eval ran before group orders and suggestions were added. Neither changes how these 56
 requests are handled: suggestions answer only a bare "what should I eat?", which none of them is.
 
+## Feature status
+
+| Item | Status | Notes |
+|---|---|---|
+| M1 Sign-up, login, profile | Done | Address, diet, allergies, usual budget; one user per cart and order |
+| M2 Commerce API | Done | Filters, ETA, order lifecycle simulator, closed restaurants refused |
+| M3 MCP server | Done | 8 required tools plus `update_cart_item`; checked with MCP Inspector, not with Claude Desktop or Cursor |
+| M4 Genie agent | Done, one known miss | Eval case H5: the clarifying question is asked as plain text |
+| M5 Guardrails in code | Done | 0 violations in the final eval |
+| M6 Evals | Done | 56 cases, 55 passed; run before group orders and suggestions were added |
+| G1 Streaming and tool trace | Done | |
+| G2 "Your usual" | Done | Tried on the live site; no automated test |
+| G3 Live order tracking | Done | Server-sent events |
+| Bonus: Hinglish | Done | 5 eval cases |
+| Bonus: voice in and out | Built, not tested by voice | Browser speech APIs; not tried with a real microphone |
+| Bonus: group orders | Done | Browser test on the live site |
+| Bonus: time and weather suggestions | Done | In chat, `suggest something` goes by time only on the live site |
+
 ## Run it locally
 
 Needs Python 3.12, Node 22 and Postgres (Docker, a local install or Neon).
@@ -186,5 +211,22 @@ For the browser test, set `E2E_CHANNEL=msedge` or `chrome` to use an installed b
 - Restrictions said in chat stay on the cart until the order is placed or the user presses
   "Clear cart and limits".
 - Voice input depends on the browser (Chrome and Edge have it); the button is hidden elsewhere.
+
+## AI usage log
+
+The code, tests and documents in this repository were written by **Claude Code** (Claude Sonnet
+5.6), working from the problem statement and a build prompt I gave it. Commits it wrote carry a
+`Co-Authored-By: Claude` line.
+
+| When (2026, IST) | What the AI did | What I did |
+|---|---|---|
+| 26 Dec | Built phases 0 to 7: API, MCP server, agent, web app, evals, docs | Gave the brief and build prompt, the API keys and the Render service |
+| 26 Dec | Fixed deployment and eval failures | Reported the Render build error |
+| 26 Dec | Added group orders and time/weather suggestions | Asked for both |
+| 26 Dec | Fixed the silent cart buttons and a broken diagram | Found and reported both |
+| 26 Dec | Fixed the backup model failing on the second step; made the choice stick | Added the backup key and set the switching rule |
+
+Inside the product, **Google Gemini** runs the Genie chat agent. It can propose actions; code
+decides whether they are allowed, and it cannot place an order.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for how it works and why.
