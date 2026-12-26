@@ -1,11 +1,13 @@
-"""429 from the main provider: the real client switches to the fallback."""
+"""A rate limit switches to the fallback; a stalled request is retried."""
 
 import json
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
+from app.agent import llm
 from app.agent.llm import LLM, Reply
 from app.config import settings
 
@@ -31,6 +33,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("content-type", "text/event-stream")
         self.end_headers()
+        if self.path.startswith("/stalls-once") and len(Handler.calls) == 1:
+            self.wfile.flush()
+            time.sleep(1.5)  # headers sent, then silence
+            return
         self.wfile.write(f"data: {json.dumps(CHUNK)}\n\ndata: [DONE]\n\n".encode())
 
     def log_message(self, *args):
@@ -56,3 +62,13 @@ async def test_rate_limited_primary_falls_back(providers):
     assert pieces[0] == "hello"
     assert isinstance(pieces[-1], Reply) and pieces[-1].model == "backup"
     assert [path.split("/")[1] for path in Handler.calls] == ["limited", "backup"]
+
+
+async def test_stalled_stream_is_retried(providers, monkeypatch):
+    base = settings.llm_base_url.removesuffix("/limited")
+    monkeypatch.setattr(settings, "llm_base_url", f"{base}/stalls-once")
+    monkeypatch.setattr(llm, "TIMEOUT_SECONDS", 0.5)
+    monkeypatch.setattr(llm, "BACKOFF_SECONDS", (0, 0, 0))
+    pieces = [piece async for piece in LLM().stream([{"role": "user", "content": "hi"}], [])]
+    assert pieces[0] == "hello"
+    assert [path.split("/")[1] for path in Handler.calls] == ["stalls-once", "stalls-once"]

@@ -7,6 +7,7 @@ import re
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 
+import httpx
 import openai
 
 from app.config import settings
@@ -17,9 +18,11 @@ RETRYABLE = (
     openai.RateLimitError,
     openai.InternalServerError,
     openai.APIConnectionError,  # includes timeouts
+    httpx.TransportError,  # a stall in mid-stream is raised unwrapped
 )
 BACKOFF_SECONDS = (2, 6, 14)
 MAX_WAIT = 30
+TIMEOUT_SECONDS = 20  # normal replies take 1-6 s; a stalled request is retried
 
 
 @dataclass
@@ -95,7 +98,7 @@ class LLM:
             reply = Reply(model=model)
             try:
                 client = openai.AsyncOpenAI(
-                    api_key=key, base_url=base_url, max_retries=0, timeout=45
+                    api_key=key, base_url=base_url, max_retries=0, timeout=TIMEOUT_SECONDS
                 )
                 async with client:
                     chunks = await client.chat.completions.create(

@@ -67,7 +67,7 @@ Open [app/domain/checkout.py](../app/domain/checkout.py#L80), `_consume`.
   ([app/agent/constraints.py](../app/agent/constraints.py#L39)).
 - "Swap the paneer for something less spicy" works because each turn is given the cart and the
   last search results by id.
-- Gemini needs its `thought_signature` sent back: [app/agent/llm.py](../app/agent/llm.py#L42)
+- Gemini needs its `thought_signature` sent back: [app/agent/llm.py](../app/agent/llm.py#L45)
   keeps extra fields while joining stream fragments.
 
 ## One eval failure and what changed
