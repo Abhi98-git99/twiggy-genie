@@ -1,0 +1,7 @@
+{
+  "checked": "2026-12-26",
+  "source": "https://models.litellm.ai/models/gemini-3.1-flash-lite (third-party; Google's page was not checked directly)",
+  "usd_per_million_tokens": {
+    "gemini-3.1-flash-lite": { "input": 0.25, "output": 1.5 }
+  }
+}
