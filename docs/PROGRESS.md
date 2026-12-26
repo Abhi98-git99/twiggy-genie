@@ -15,7 +15,7 @@ A new session can continue from this file together with `docs/BUILD_PROMPT.md`.
 | 6 Bonus and hardening | 100 | Hinglish, voice, headers, rate limits |
 | 7 Final evals and docs | 100 | eval saved, README table, fresh clone passes in CI |
 | 9 Extra: group orders | 100 | browser test passes live on desktop and mobile |
-| 10 Extra: suggestions | 90 | live; weather not reaching the live server yet |
+| 10 Extra: suggestions | 100 | live with weather, fetched by the browser |
 <!-- status:end -->
 
 ## Where things are
@@ -93,9 +93,14 @@ Last check on the deployed code (commit 7734a9b): smoke test passed, Inspector o
 mobile attempt failed with `ERR_CONNECTION_RESET` while the host returned 502; it recovered
 within a minute and the rerun passed, with 24 of 24 health checks at 200.
 
-The `phase-0` to `phase-7` tags all point at the final commit, where every gate was checked.
+The `phase-0` to `phase-7` tags all point at 7e18d30, where every gate was checked.
+
+Added after the tags (group orders, suggestions, cart refusal message): 133 tests pass locally;
+on the live URL the smoke test, chat ordering, group orders and cart buttons pass in the browser
+(desktop and mobile), and suggestions show the weather. The eval was not run again.
 
 ## Known problems
+- Open-Meteo answers 429 to Render, so only the web page shows weather, not `suggest something`.
 - The host returned 502 once, for under a minute. Render's logs were not reachable to explain it.
 - Eval case H5 fails: the question is asked as text, not through `ask_user`.
 - Gemini free tier: 15 requests per minute. A chat turn uses 2 to 4. No fallback key yet.
