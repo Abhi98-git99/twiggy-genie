@@ -10,7 +10,8 @@ MAX_STEPS = 8
 CART_CHANGING = {"add_to_cart", "update_cart_item"}
 CANCEL_WORDS = re.compile(r"cancel|call off|radd|band kar", re.IGNORECASE)
 HINGLISH = re.compile(
-    r"\b(haan|nahi|nahin|bina|andar|chahiye|kuch|teekha|mujhe|khana|karo|wala|aur|hai|do)\b",
+    r"\b(haan|nahi|nahin|bina|andar|chahiye|kuch|teekha|meetha|mujhe|khana|khane|karo|wala|aur|hai|"
+    r"mangwa|mangao|liye|logon|isko|raat)\b",
     re.IGNORECASE,
 )
 
@@ -91,7 +92,8 @@ class Turn:
         said = constraints.merge(self.state.get("said"), constraints.extract(message))
         self.state["said"] = said
         cart = (await mcp_client.call(self.session, "view_cart", {})).get("cart")
-        state = state_block(me, cart, self.state.get("last_search", []), orders)
+        language = "Hinglish" if self.state["hinglish"] else "English"
+        state = state_block(me, cart, self.state.get("last_search", []), orders, language)
         messages = [{"role": "system", "content": f"{SYSTEM}\n{state}"}, *history]
         messages.append({"role": "user", "content": message})
 

@@ -266,7 +266,10 @@ async def search_restaurants(
     applied = _constraints(rules, filters)
     if not found.matches:
         message = f"No match in {rules.city}: nothing left after filtering by {found.removed_by}."
-        if filters.query:
+        closed = filters.query and search.closed_by_name(catalogue, rules.city, filters.query)
+        if closed:
+            message = f"{closed.name} is closed right now and cannot take orders."
+        elif filters.query:
             similar = search.similar_names(catalogue, rules.city, filters.query)
             if similar:
                 message += f" Restaurants with a similar name: {', '.join(similar)}."

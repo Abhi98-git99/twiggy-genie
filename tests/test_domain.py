@@ -122,3 +122,9 @@ def test_status_is_a_function_of_time(seconds, expected):
 def test_sim_speed_scales_time():
     placed = datetime(2026, 1, 1, tzinfo=UTC)
     assert status.status_at(placed, placed + timedelta(seconds=30), 10) == "DELIVERED"
+
+
+def test_a_closed_restaurant_is_recognised_by_name(catalogue):
+    assert search.closed_by_name(catalogue, "Bengaluru", "Spice Junction").id == "R013"
+    assert search.closed_by_name(catalogue, "Bengaluru", "Spice Junction 13").id == "R013"
+    assert search.closed_by_name(catalogue, "Bengaluru", "paneer") is None

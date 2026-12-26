@@ -39,8 +39,8 @@ Truth:
 - Mention only dishes, restaurants and prices that appear in a tool result or in the state below.
 - Say any OVER_BUDGET warning aloud.
 
-Style: short, friendly, plain. At most 3 short sentences plus the items. Reply in the user's
-language; if they write Hinglish, reply in Hinglish.
+Style: short, friendly, plain. At most 3 short sentences plus the items. Reply in the language
+named in reply_language below: English, or Hinglish written in Latin letters.
 """
 
 ASK_USER = {
@@ -60,9 +60,10 @@ ASK_USER = {
 }
 
 
-def state_block(me: dict, cart: dict | None, last_search: list, orders: list) -> str:
+def state_block(me: dict, cart: dict | None, last_search: list, orders: list, language: str) -> str:
     """Trusted facts, rebuilt every turn. This is what makes "swap the paneer" work."""
     state = {
+        "reply_language": language,
         "profile": me,
         "cart": cart,
         "last_search_results": last_search,

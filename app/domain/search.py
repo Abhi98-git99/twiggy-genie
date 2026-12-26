@@ -114,6 +114,15 @@ def group_by_restaurant(matches: list[Match], limit: int, per_restaurant: int = 
     return best
 
 
+def closed_by_name(catalogue: Catalogue, city: str, query: str) -> Restaurant | None:
+    """A restaurant the user named that exists but is closed: say so, not "not found"."""
+    wanted = words(query)
+    for r in catalogue.restaurants.values():
+        if r.city == city and not r.is_open and wanted and wanted == words(r.name)[: len(wanted)]:
+            return r
+    return None
+
+
 def similar_names(catalogue: Catalogue, city: str, query: str, count: int = 3) -> list[str]:
     """For a restaurant that does not exist: suggest, never substitute."""
     names = [r.name for r in catalogue.restaurants.values() if r.city == city and r.is_open]

@@ -25,7 +25,8 @@ async def lifespan(app: FastAPI):
     await engine.dispose()
 
 
-app = FastAPI(title="Twiggy Genie", lifespan=lifespan)
+# The Swagger page loads scripts from a CDN, which our Content-Security-Policy blocks.
+app = FastAPI(title="Twiggy Genie", lifespan=lifespan, docs_url=None, redoc_url=None)
 app.include_router(account.router)
 app.include_router(commerce.router)
 app.include_router(chat.router)

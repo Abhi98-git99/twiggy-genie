@@ -5,6 +5,7 @@ import pytest
 from app.agent import constraints
 from app.agent.confirm import is_clear_yes
 from app.agent.llm import add_tool_delta, without_extras
+from app.agent.loop import HINGLISH
 
 
 @pytest.mark.parametrize(
@@ -129,3 +130,17 @@ def test_stream_fragments_with_and_without_index():
     assert [c["extra_content"]["google"]["thought_signature"] for c in gemini] == ["a", "b"]
     message = {"role": "assistant", "tool_calls": gemini}
     assert "extra_content" not in without_extras([message])[0]["tool_calls"][0]
+
+
+@pytest.mark.parametrize(
+    "text,hinglish",
+    [
+        ("what do you have for dinner?", False),
+        ("order from Spice Junction 13", False),
+        ("kuch teekha 300 ke andar", True),
+        ("do logon ke liye chicken biryani mangwa do", True),
+        ("isko do kar do", True),
+    ],
+)
+def test_reply_language(text, hinglish):
+    assert bool(HINGLISH.search(text)) is hinglish
