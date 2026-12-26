@@ -1,22 +1,34 @@
-"""`python -m app` starts the server."""
+"""`python -m app` migrates the database, seeds the catalogue and starts the server."""
 
 import asyncio
 import sys
 
 import uvicorn
+from alembic import command
+from alembic.config import Config
 
 from app.config import settings
+from app.db.seed import seed
 
 
-def main() -> None:
+def run(coroutine):
+    # psycopg's async mode does not work on Windows' default event loop.
+    if sys.platform == "win32":
+        return asyncio.run(coroutine, loop_factory=asyncio.SelectorEventLoop)
+    return asyncio.run(coroutine)
+
+
+async def prepare_and_serve() -> None:
+    await seed()
     server = uvicorn.Server(
         uvicorn.Config("app.main:app", host="0.0.0.0", port=settings.port, access_log=True)
     )
-    # psycopg's async mode does not work on Windows' default event loop.
-    if sys.platform == "win32":
-        asyncio.run(server.serve(), loop_factory=asyncio.SelectorEventLoop)
-    else:
-        asyncio.run(server.serve())
+    await server.serve()
+
+
+def main() -> None:
+    command.upgrade(Config("alembic.ini"), "head")
+    run(prepare_and_serve())
 
 
 if __name__ == "__main__":
