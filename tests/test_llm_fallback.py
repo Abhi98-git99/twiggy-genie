@@ -52,6 +52,7 @@ def providers(monkeypatch):
     monkeypatch.setattr(settings, "llm_fallback_api_key", "test")
     monkeypatch.setattr(settings, "llm_fallback_base_url", f"{base}/backup")
     monkeypatch.setattr(settings, "llm_fallback_model", "backup")
+    monkeypatch.setattr(llm, "_preferred", 0)
     Handler.calls = []
     yield
     server.shutdown()
@@ -81,3 +82,23 @@ def test_a_gemini_backup_keeps_the_signatures():
     assert llm.for_provider(messages, gemini) == messages
     other = llm.for_provider(messages, "https://api.groq.com/openai/v1")
     assert "extra_content" not in other[0]["tool_calls"][0]
+
+
+async def ask() -> str:
+    pieces = [piece async for piece in LLM().stream([{"role": "user", "content": "hi"}], [])]
+    return pieces[-1].model
+
+
+async def test_stays_on_the_backup_until_it_is_limited_too(providers, monkeypatch):
+    base = settings.llm_base_url.removesuffix("/limited")
+    await ask()  # the main one is limited: switch
+    Handler.calls = []
+    await ask()  # the next message goes straight to the backup
+    assert [path.split("/")[1] for path in Handler.calls] == ["backup"]
+
+    monkeypatch.setattr(settings, "llm_base_url", f"{base}/main")
+    monkeypatch.setattr(settings, "llm_fallback_base_url", f"{base}/limited")
+    Handler.calls = []
+    await ask()  # now the backup is limited: back to the main one
+    await ask()
+    assert [path.split("/")[1] for path in Handler.calls] == ["limited", "main", "main"]

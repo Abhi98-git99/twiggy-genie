@@ -174,7 +174,8 @@ For the browser test, set `E2E_CHANNEL=msedge` or `chrome` to use an installed b
 - With a third-party MCP client, the server can prove that a preview of exactly this cart
   happened, not that a human said yes. Genie can, because code reads the "yes".
 - The free Gemini tier allows 15 requests per minute and a chat turn uses 2 to 4, so several
-  people chatting at once will hit it. A backup model set in `LLM_FALLBACK_*` then takes over;
+  people chatting at once will hit it. A backup model set in `LLM_FALLBACK_*` then takes over,
+  and is kept until it is limited too, when the main model returns;
   the live site is set up with `gemini-3.5-flash-lite`, which is also Google's.
 - Suggestions send the city centre's coordinates to Open-Meteo. It refuses the free host's shared
   address (429), so the visitor's browser then asks it directly, and Open-Meteo sees their IP.

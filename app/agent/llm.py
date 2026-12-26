@@ -24,6 +24,10 @@ BACKOFF_SECONDS = (2, 6, 14)
 MAX_WAIT = 30
 TIMEOUT_SECONDS = 20  # normal replies take 1-6 s; a stalled request is retried
 
+# Which provider new messages start with. It moves only when one hits its rate limit, so we
+# stay on the backup until the backup is limited too. A restart goes back to the main one.
+_preferred = 0
+
 
 @dataclass
 class Reply:
@@ -84,7 +88,7 @@ def without_extras(messages: list[dict]) -> list[dict]:
 
 
 class LLM:
-    """A new instance per turn: once it falls back, it stays there for the turn."""
+    """A new instance per turn. It starts where the last rate limit left things."""
 
     def __init__(self):
         self.providers = [(settings.llm_api_key, settings.llm_base_url, settings.llm_model)]
@@ -96,11 +100,14 @@ class LLM:
                     settings.llm_fallback_model,
                 )
             )
-        self.current = 0
+        self.current = _preferred % len(self.providers)
+        self.switched = False  # at most one change of provider per request
 
     async def stream(self, messages: list[dict], tools: list[dict]) -> AsyncIterator[str | Reply]:
         """Yields text fragments as they arrive, then the complete Reply."""
+        global _preferred
         attempt = 0
+        self.switched = False
         while True:
             key, base_url, model = self.providers[self.current]
             reply = Reply(model=model)
@@ -133,9 +140,12 @@ class LLM:
                 if attempt < len(BACKOFF_SECONDS) and not _give_up_early(error, self):
                     await asyncio.sleep(wait_for(error, attempt) + random.random())
                     attempt += 1
-                elif self.current + 1 < len(self.providers):
-                    self.current += 1
-                    attempt = 0
+                elif not self.switched and len(self.providers) > 1:
+                    self.current = (self.current + 1) % len(self.providers)
+                    self.switched, attempt = True, 0
+                    # A stall or a server error moves only this request, not later ones.
+                    if isinstance(error, openai.RateLimitError):
+                        _preferred = self.current
                 else:
                     raise
 
@@ -148,8 +158,9 @@ def wait_for(error: Exception, attempt: int) -> float:
 
 
 def _give_up_early(error: Exception, llm: LLM) -> bool:
-    """A rate limit with a fallback available: switch at once rather than wait."""
-    return isinstance(error, openai.RateLimitError) and llm.current + 1 < len(llm.providers)
+    """A rate limit with another provider available: switch at once rather than wait."""
+    can_switch = not llm.switched and len(llm.providers) > 1
+    return isinstance(error, openai.RateLimitError) and can_switch
 
 
 def _collect(chunk, reply: Reply) -> str:
