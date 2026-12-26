@@ -6,14 +6,14 @@ A new session can continue from this file together with `docs/BUILD_PROMPT.md`.
 <!-- status:start -->
 | Phase | Percent | Note |
 |---|---|---|
-| 0 Skeleton, live | 90 | live; Inspector on the public URL still to run |
+| 0 Skeleton, live | 100 | live; Inspector lists and calls tools on the public URL |
 | 1 Data, domain, guards | 100 | |
 | 2 Auth, carts, orders, REST | 100 | |
-| 3 MCP server | 90 | smoke test passes live; Inspector order still to run |
-| 4 Genie and evals | 85 | agent done; a clean eval run is still needed |
-| 5 Web app | 95 | live: desktop passed; mobile rerun in progress |
-| 6 Bonus and hardening | 90 | Hinglish, voice, headers, rate limits |
-| 7 Final evals and docs | 45 | docs written; final live eval and fresh-clone check left |
+| 3 MCP server | 100 | smoke test and Inspector order pass on the live URL |
+| 4 Genie and evals | 90 | agent done; final eval running |
+| 5 Web app | 100 | desktop and mobile browser tests pass on the live URL |
+| 6 Bonus and hardening | 100 | Hinglish, voice, headers, rate limits |
+| 7 Final evals and docs | 60 | fresh-clone check passes in CI; final eval and README table left |
 <!-- status:end -->
 
 ## Where things are
@@ -21,7 +21,66 @@ A new session can continue from this file together with `docs/BUILD_PROMPT.md`.
 - `twiggy-genie.onrender.com` (without the suffix) is somebody else's app.
 - Local: virtualenv `.venv312`, Postgres cluster `.pgdata` on port 55432, `scripts/devserver.sh`.
 
+## Gate outputs (26 December 2026)
+
+Unit and integration tests, local (`pytest -q`):
+
+```
+111 passed in 76.98s
+```
+
+Smoke test on the live URL (`python -m scripts.mcp_smoke`, commit 63104c3):
+
+```
+PASS health: {"ok":true,"app":"twiggy-genie","commit":"63104c3"}
+PASS a bad token gets 401
+PASS 9 tools listed
+PASS search finds safe spicy dishes
+PASS get_menu returns all 25 dishes
+PASS peanut dish refused
+PASS non-veg dish refused
+PASS add D0001
+PASS cart total is 343
+PASS preview gives a confirmation id
+PASS a made-up id is refused
+PASS order placed
+PASS the id works only once
+PASS track_order
+PASS cancel_order
+PASS above ₹2,000 asks a second time
+PASS the second confirmation places it
+PASS no injected text in any result
+Smoke test passed.
+```
+
+MCP Inspector CLI 2.20.0 against the live URL (`inspector.yml`, run 51914881466; it did not
+install on the development machine, so it runs in GitHub Actions):
+
+```
+add_to_cart  -> ok, "Added 1 x Mysore Masala Dosa."
+preview_order -> ok, confirmation_id issued
+place_order  -> ok, "Order #7 placed."
+track_order  -> ok, "Order #7 is PLACED."
+cancel_order -> ok, "Order #7 cancelled."
+Inspector order passed: order 7 placed, tracked and cancelled.
+```
+
+Playwright against the live URL (installed Edge):
+
+```
+ok 1 [mobile]  › sign up, chat, confirm and follow the order (2.0m)
+ok 1 [desktop] › sign up, chat, confirm and follow the order (1.4m)
+```
+
+One earlier desktop run failed: no preview within 60 s. Gemini was stalling (three one-word
+calls took 4.5 s, 6.9 s and 32 s; a later one timed out at 60 s). The model timeout went from
+45 s to 20 s with a retry (`tests/test_llm_fallback.py`), and the run on c40aecd passed.
+
+CI (run 51914700698): jobs `test` and `fresh-clone` passed. `fresh-clone` builds the
+Dockerfile from a clean checkout, starts it on an empty database and runs the smoke test.
+
 ## Known problems
 - Gemini free tier: 15 requests per minute. A chat turn uses 2 to 4. No fallback key yet.
+- Gemini sometimes stalls on one request; it is retried after 20 s, so a reply can be slow.
 - This machine: Quick Heal hangs `pip`; wheels were unpacked into `.venv312` by a script.
 - This network's DNS refuses the Neon hostname; set `PGHOSTADDR` to reach it from here.

@@ -10,6 +10,8 @@ from app.domain.eta import eta_minutes
 from app.domain.services import fail, get_profile, rules_for
 from app.domain.types import Allergen, ErrorCode, normalize_allergens
 
+PARTIAL_MENU = "Each lists at most 3 matching dishes; get_menu has the full menu."
+
 
 def _constraints(rules: guards.Rules, f: search.Filters) -> list[str]:
     applied = [f"city={rules.city}", f"diet={rules.diet}"]
@@ -58,7 +60,7 @@ async def search_restaurants(
         for ms in groups
     ]
     return schemas.SearchResult(
-        message=f"{len(restaurants)} restaurants.",
+        message=f"{len(restaurants)} restaurants. {PARTIAL_MENU}",
         applied_constraints=applied,
         restaurants=restaurants,
     )

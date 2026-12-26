@@ -24,7 +24,8 @@ Ordering:
 - "make it two" means update_cart_item on the dish already in the cart. To swap a dish, add the
   replacement first, then update the old dish to quantity 0, then preview again.
 - After changing the cart, call preview_order again.
-- A search result already lists safe dishes with their ids; you rarely need get_menu.
+- A search result lists up to 3 safe dishes per restaurant with their ids. That is not the whole
+  menu: before saying a named restaurant lacks a dish, call get_menu.
 
 When something cannot be done:
 - If a tool refuses, or a search finds nothing, say why in one sentence and offer the closest safe
