@@ -1,3 +1,10 @@
+FROM node:22-slim AS web
+WORKDIR /web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY web/ ./
+RUN npm run build
+
 FROM python:3.12-slim
 WORKDIR /srv
 
@@ -9,6 +16,7 @@ COPY alembic.ini ./
 COPY migrations ./migrations
 COPY app ./app
 COPY data ./data
+COPY --from=web /web/dist ./web/dist
 
 RUN useradd --create-home genie
 USER genie

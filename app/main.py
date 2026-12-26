@@ -12,6 +12,7 @@ from app.db.engine import engine
 from app.db.seed import load_catalogue
 from app.mcp_server.server import build_mcp_app, mcp
 from app.runtime import set_catalogue
+from app.web import add_web
 
 mcp_app = build_mcp_app()
 
@@ -42,5 +43,6 @@ async def health():
     return {"ok": True, "app": "twiggy-genie", "commit": settings.render_git_commit[:7]}
 
 
+add_web(app)
 # Mounted last: it serves /mcp.
 app.mount("/", mcp_app)

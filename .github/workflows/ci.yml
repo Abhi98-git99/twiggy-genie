@@ -26,3 +26,10 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest -q
+
+  image:
+    # The same Dockerfile Render builds: web app type-check and build, then the server image.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t twiggy-genie .

@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+/* Tamarind, saffron and cream. */
+@theme {
+  --color-paper: #fbf6ee;
+  --color-card: #fffdf9;
+  --color-ink: #2b1a20;
+  --color-muted: #75626a;
+  --color-line: #e8dccb;
+  --color-brand: #5a2a3d;
+  --color-accent: #f4a53a;
+  --color-good: #2f7d4f;
+  --color-bad: #b3362c;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+
+@layer base {
+  body {
+    @apply bg-paper text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-5 py-2 font-semibold text-paper transition hover:brightness-125 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-quiet {
+    @apply inline-flex min-h-9 items-center justify-center whitespace-nowrap rounded-full border border-line bg-card px-4 py-1.5 text-sm font-medium hover:border-brand disabled:opacity-50;
+  }
+  .field {
+    @apply w-full min-h-11 rounded-xl border border-line bg-card px-3 py-2 text-base;
+  }
+  .card {
+    @apply rounded-2xl border border-line bg-card p-4 shadow-sm;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
