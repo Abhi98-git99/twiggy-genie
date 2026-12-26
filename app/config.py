@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     port: int = 8000
     sim_speed: float = 1.0
 
+    weather_url: str = "https://api.open-meteo.com/v1/forecast"  # empty turns it off
     llm_api_key: str = ""
     llm_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/"
     llm_model: str = "gemini-3.1-flash-lite"

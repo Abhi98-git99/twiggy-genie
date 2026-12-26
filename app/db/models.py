@@ -189,3 +189,45 @@ class Message(Stamped, Base):
     conversation_id: Mapped[int] = fk("conversations.id")
     role: Mapped[str]
     content: Mapped[str] = mapped_column(Text)
+
+
+class GroupOrder(Stamped, Base):
+    """A shared cart behind a link. The confirmation is stored here, apart from personal carts."""
+
+    __tablename__ = "group_orders"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(unique=True)
+    host_id: Mapped[int] = fk("users.id")
+    restaurant_id: Mapped[str] = mapped_column(ForeignKey("restaurants.id"))
+    status: Mapped[str]
+    version: Mapped[int] = mapped_column(default=0)
+    expires_at: Mapped[datetime]
+    order_id: Mapped[int | None] = mapped_column(ForeignKey("orders.id", ondelete="SET NULL"))
+    confirm_hash: Mapped[str | None]
+    confirm_version: Mapped[int | None]
+    confirm_total: Mapped[int | None]
+    confirm_address: Mapped[str | None]
+    confirm_stage: Mapped[int | None]
+    confirm_expires: Mapped[datetime | None]
+
+
+class GroupMember(Base):
+    __tablename__ = "group_members"
+    __table_args__ = (CheckConstraint(f"diet in {DIETS}", name="ck_member_diet"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    group_id: Mapped[int] = fk("group_orders.id")
+    name: Mapped[str]
+    key_hash: Mapped[str | None] = mapped_column(unique=True)  # null for the host
+    diet: Mapped[str]
+    allergens: Mapped[list[str]]
+    is_host: Mapped[bool]
+
+
+class GroupItem(Base):
+    __tablename__ = "group_items"
+    __table_args__ = (CheckConstraint("quantity between 1 and 50", name="ck_group_quantity"),)
+    member_id: Mapped[int] = mapped_column(
+        ForeignKey("group_members.id", ondelete="CASCADE"), primary_key=True
+    )
+    dish_id: Mapped[str] = mapped_column(ForeignKey("dishes.id"), primary_key=True)
+    quantity: Mapped[int]

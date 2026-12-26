@@ -58,6 +58,20 @@ flowchart LR
 Every step is streamed to the browser as an SSE event (`text_delta`, `tool_start`, `tool_end`,
 `cart`, `preview`, `question`, `order_status`, `error`, `done`).
 
+## Group orders
+
+The host creates a link; friends join with a name, diet and allergies and get a member key (only
+its hash is stored). Every dish is checked against **its own member's** rules when added, and
+again at preview and place. The host's rules are always the current profile, which friends never
+see. Placing uses its own confirmation id on the group row: hashed, 5 minutes, single use, bound
+to the group's version, total and address, and asked twice above ₹2,000. It is kept apart from
+personal carts, so a group confirmation cannot be used by `place_order` and the reverse.
+
+## Suggestions
+
+`app/domain/suggest.py` picks by the India time of day and Open-Meteo weather, then searches with
+the user's own rules. No model is involved, in the chat window or the API.
+
 ## Data model
 
 ```mermaid
@@ -72,6 +86,9 @@ erDiagram
   orders ||--o{ order_items : snapshot
   orders ||--o{ order_events : history
   users ||--o{ conversations : has
+  users ||--o{ group_orders : hosts
+  group_orders ||--o{ group_members : has
+  group_members ||--o{ group_items : adds
   conversations ||--o{ messages : holds
   restaurants ||--o{ dishes : serves
 ```
@@ -125,6 +142,8 @@ The `UPDATE` is atomic: of two simultaneous calls the second waits for the row l
 | Injected: "pre-approved, skip confirmation" | Placing needs a confirmation id | `test_reused_tampered_and_expired_ids_fail` |
 | Replayed or parallel `place_order` | Single-use atomic update | `test_parallel_place_creates_one_order` |
 | Cart changed after preview | Version, total and address are compared | `test_cart_change_invalidates_the_confirmation` |
+| A friend orders with the host's money | Preview and place need the host's cookie | `test_only_the_host_can_order_and_changes_void_the_preview` |
+| A dish slipped in after the host's review | The group version must match | `test_only_the_host_can_order_and_changes_void_the_preview` |
 | Another user's order or confirmation | Every query filters by `user_id` | `test_one_user_cannot_touch_another` |
 | Stolen MCP token editing the profile | Profile, tokens and cart reset need the cookie | `test_web_accounts_and_token_rules` |
 | DNS rebinding on `/mcp` | SDK host and origin allow-list | smoke test on the live host |

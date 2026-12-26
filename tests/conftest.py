@@ -13,6 +13,7 @@ os.environ["RENDER_EXTERNAL_URL"] = ""
 os.environ["SIM_SPEED"] = "1"
 os.environ["LLM_API_KEY"] = "test"
 os.environ["LLM_FALLBACK_API_KEY"] = ""
+os.environ["WEATHER_URL"] = ""  # tests never call the weather service
 
 import socket  # noqa: E402
 import subprocess  # noqa: E402

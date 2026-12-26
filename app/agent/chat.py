@@ -8,6 +8,7 @@ from app.agent import mcp_client
 from app.agent.confirm import is_clear_yes
 from app.agent.llm import LLM
 from app.agent.loop import Turn
+from app.agent.suggesting import is_suggestion_request, offer_suggestions
 from app.db.engine import Session
 from app.db.models import Conversation, Message, Order, OrderItem, Profile
 
@@ -84,6 +85,9 @@ async def run_turn(
                 await turn.confirm()
             elif confirm:
                 turn.say("There is nothing waiting to be confirmed.")
+            elif is_suggestion_request(message):
+                state.pop("pending", None)
+                await offer_suggestions(turn, user_id)
             else:
                 await turn.respond(message, history, me, orders)
     except Exception:

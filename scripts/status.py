@@ -1,8 +1,14 @@
-"""Print the project's progress bar and state: python scripts/status.py"""
+"""Print the project's progress bar and state.
+
+python scripts/status.py            once
+python scripts/status.py --watch    refresh every 10 seconds until Ctrl+C
+"""
 
 import json
 import re
 import subprocess
+import sys
+import time
 import urllib.request
 from pathlib import Path
 
@@ -36,11 +42,22 @@ def main() -> None:
     print()
     for name, percent, note in rows:
         print(f"{name:<30} [{bar(int(percent), 16)}] {percent:>3}%  {note}")
-    print(f"\n{'TOTAL':<30} [{bar(total)}] {total}%  {complete} of {len(rows)} phases complete")
+    print(f"\n{'TOTAL':<30} [{bar(total)}] {total}%  {complete} of {len(rows)} items complete")
     print(f"\nLast commit : {git('log', '-1', '--format=%h %s')}")
     print(f"Uncommitted : {len(git('status', '--short').splitlines())} files")
     print(f"Live site   : {LIVE} ({live()})")
 
 
+def watch(seconds: int = 10) -> None:
+    try:
+        while True:
+            print("\033[2J\033[H", end="")  # clear the terminal
+            main()
+            print(f"\nUpdated {time.strftime('%H:%M:%S')}. Ctrl+C to stop.", flush=True)
+            time.sleep(seconds)
+    except KeyboardInterrupt:
+        print()
+
+
 if __name__ == "__main__":
-    main()
+    watch() if "--watch" in sys.argv else main()

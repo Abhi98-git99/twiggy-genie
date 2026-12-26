@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CartPanel } from "../components/CartPanel";
 import { OrderTracker } from "../components/OrderTracker";
 import { PreviewCard } from "../components/PreviewCard";
+import { Suggestions } from "../components/Suggestions";
 import { ToolLine } from "../components/ToolLine";
 import { useChat, type Item } from "../useChat";
 import { canListen, canSpeak, listen, speak } from "../voice";
@@ -104,6 +105,7 @@ export function ChatPage({ city }: { city: string }) {
                   </button>
                 ))}
               </div>
+              <Suggestions onPick={chat.send} />
             </div>
           )}
           {chat.items.map((item, index) => (

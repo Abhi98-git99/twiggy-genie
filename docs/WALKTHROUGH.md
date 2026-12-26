@@ -8,12 +8,12 @@ The model proposes, code decides: every safety rule holds even if the model is f
 
 ## Phase 0: why one service? why is `/mcp` stateless?
 
-- One container serves REST, MCP and the web app ([app/main.py](../app/main.py#L49)). One URL,
+- One container serves REST, MCP and the web app ([app/main.py](../app/main.py#L58)). One URL,
   one deploy, no CORS. Rejected: separate services, more to break for no gain at this size.
 - Stateless ([app/mcp_server/server.py](../app/mcp_server/server.py#L180)): each request carries
   its token and everything else is in Postgres. A sleeping or restarting host loses nothing.
 - Two traps handled: a mounted app's lifespan does not run, so FastAPI's lifespan starts the MCP
-  session manager ([app/main.py](../app/main.py#L23)); and without the allowed-hosts list the
+  session manager ([app/main.py](../app/main.py#L24)); and without the allowed-hosts list the
   deployed server answers `421`.
 
 ## Phase 1: why are guards pure functions? why check again at place?
@@ -112,3 +112,17 @@ model calls actually used.
   from the raw JSON and never imports the guards.
 - **What if the model hangs?** A request silent for
   [20 seconds](../app/agent/llm.py#L25) is dropped and retried, unless text is already on screen.
+
+## Group orders and suggestions
+
+- **Whose allergies apply in a group?** Each member's own, for their own dishes:
+  [set_item](../app/domain/groups.py#L133).
+- **Can a friend place the order?** No. Preview and place need the host's cookie, and the group
+  has its [own single-use confirmation](../app/domain/group_checkout.py#L69), taken under a
+  row lock.
+- **Why not reuse the normal cart?** A cart obeys one person's rules. A vegetarian host would
+  block a friend's chicken.
+- **How are suggestions chosen?** [pick](../app/domain/suggest.py#L42) is a pure function:
+  one dish per wanted word, each from a different restaurant, after diet and allergy filtering.
+- **Why does "suggest something" skip the model?** It needs no understanding, so code answers it;
+  [the pattern](../app/agent/suggesting.py#L10) must match the whole message.

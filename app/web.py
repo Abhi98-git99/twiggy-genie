@@ -11,7 +11,7 @@ from app.config import settings
 
 DIST = Path(__file__).resolve().parents[1] / "web" / "dist"
 # Explicit routes, not a catch-all, so nothing here can swallow /mcp.
-PAGES = ("/", "/login", "/signup", "/profile", "/connect")
+PAGES = ("/", "/login", "/signup", "/profile", "/connect", "/group", "/group/{code}")
 
 HEADERS = {
     "Content-Security-Policy": (

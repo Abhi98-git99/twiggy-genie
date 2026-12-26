@@ -24,6 +24,17 @@ the model is fooled.
 2. Type `something spicy under ₹300 within 30 minutes` (or `kuch teekha 300 ke andar`).
 3. Press **Confirm** (or type `yes`) and watch the order move.
 
+## Features to try
+
+- **Group order:** **Group order** → pick a place → **Copy invite link** → open it in another
+  browser. Friends join without an account and set their own diet and allergies. Only you can
+  place the order.
+- **What should I eat?** The empty chat suggests dishes for the time of day and the weather; so
+  does typing `suggest something`. Weather data by [Open-Meteo.com](https://open-meteo.com/).
+- **Your usual:** after an order, start a new chat and type `order my usual`.
+- **Voice:** in Chrome or Edge, press the mic to speak; **Read aloud** speaks the replies.
+- **Live tracking:** the order card moves by itself.
+
 ## Get a test token
 
 ```bash
@@ -117,6 +128,9 @@ Bengaluru; no Desserts restaurant in Mumbai, Hyderabad or Chennai). An honest al
 Intent 5 asks for 10 paneer biryanis where none exist, so the scripted user accepts 10 of the
 offered alternative and raises the quantity until the total passes ₹2,000.
 
+The eval ran before group orders and suggestions were added. Neither changes how these 56
+requests are handled: suggestions answer only a bare "what should I eat?", which none of them is.
+
 ## Run it locally
 
 Needs Python 3.12, Node 22 and Postgres (Docker, a local install or Neon).
@@ -161,6 +175,9 @@ For the browser test, set `E2E_CHANNEL=msedge` or `chrome` to use an installed b
   happened, not that a human said yes. Genie can, because code reads the "yes".
 - The free Gemini tier allows 15 requests per minute and a chat turn uses 2 to 4, so several
   people chatting at once will hit it. A fallback provider can be set with `LLM_FALLBACK_*`.
+- Suggestions send the city centre's coordinates to Open-Meteo; if it is down they go by time
+  alone. Set `WEATHER_URL=` to turn weather off.
+- A group link works for 2 hours, for up to 10 people. Anyone with the link can join.
 - Rate limits are kept in memory, for one server process.
 - Restrictions said in chat stay on the cart until the order is placed or the user presses
   "Clear cart and limits".

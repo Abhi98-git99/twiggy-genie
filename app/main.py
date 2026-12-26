@@ -6,10 +6,11 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from app.api import account, chat, commerce
+from app.api import account, chat, commerce, groups
 from app.config import settings
 from app.db.engine import engine
 from app.db.seed import load_catalogue
+from app.domain.groups import GroupError
 from app.mcp_server.server import build_mcp_app, mcp
 from app.runtime import set_catalogue
 from app.web import add_web
@@ -30,11 +31,19 @@ app = FastAPI(title="Twiggy Genie", lifespan=lifespan, docs_url=None, redoc_url=
 app.include_router(account.router)
 app.include_router(commerce.router)
 app.include_router(chat.router)
+app.include_router(groups.router)
 
 
 @app.exception_handler(LookupError)
 async def missing_profile(request: Request, error: LookupError):
     return JSONResponse({"detail": str(error)}, status_code=409)
+
+
+@app.exception_handler(GroupError)
+async def group_refusal(request: Request, error: GroupError):
+    return JSONResponse(
+        {"detail": error.message, "error_code": error.code}, status_code=error.status
+    )
 
 
 @app.get("/api/health")

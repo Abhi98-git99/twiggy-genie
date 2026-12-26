@@ -3,6 +3,8 @@ import { api, ApiError, type Me } from "./api";
 import { AuthPage } from "./pages/AuthPage";
 import { ChatPage } from "./pages/ChatPage";
 import { ConnectPage } from "./pages/ConnectPage";
+import { GroupPage } from "./pages/GroupPage";
+import { GroupStartPage } from "./pages/GroupStartPage";
 import { ProfilePage } from "./pages/ProfilePage";
 
 export function navigate(path: string) {
@@ -12,6 +14,7 @@ export function navigate(path: string) {
 
 const LINKS = [
   ["/", "Chat"],
+  ["/group", "Group order"],
   ["/profile", "Profile"],
   ["/connect", "Connect your assistant"],
 ] as const;
@@ -48,6 +51,16 @@ export function App() {
         </button>
       </div>
     );
+  const invite = path.match(/^\/group\/([\w-]+)$/)?.[1];
+  if (invite && (state === "signed-out" || !me?.profile))
+    return (
+      <div className="mx-auto flex h-dvh max-w-3xl flex-col px-3 sm:px-6">
+        <header className="border-b border-line py-2 font-display text-xl font-bold text-brand">
+          Twiggy <em className="text-accent">Genie</em>
+        </header>
+        <GroupPage code={invite} />
+      </div>
+    );
   if (state === "signed-out" || !me)
     return <AuthPage mode={path === "/signup" ? "signup" : "login"} onDone={refresh} />;
 
@@ -64,7 +77,7 @@ export function App() {
         <span className="font-display text-xl font-bold text-brand">
           Twiggy <em className="text-accent">Genie</em>
         </span>
-        <nav aria-label="Main" className="order-3 flex w-full gap-1 sm:order-none sm:w-auto">
+        <nav aria-label="Main" className="order-3 flex w-full flex-wrap gap-1 sm:order-none sm:w-auto">
           {LINKS.map(([href, label]) => (
             <a
               key={href}
@@ -74,7 +87,7 @@ export function App() {
                 e.preventDefault();
                 navigate(href);
               }}
-              className={`rounded-full px-3 py-1.5 text-sm font-medium ${
+              className={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium ${
                 page === href ? "bg-brand text-paper" : "text-muted hover:text-ink"
               }`}
             >
@@ -90,6 +103,10 @@ export function App() {
         <ProfilePage me={me} onSaved={refresh} />
       ) : page === "/connect" ? (
         <ConnectPage />
+      ) : invite ? (
+        <GroupPage key={invite} code={invite} />
+      ) : page === "/group" ? (
+        <GroupStartPage />
       ) : (
         <ChatPage city={me.profile!.city} />
       )}
