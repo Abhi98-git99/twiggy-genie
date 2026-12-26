@@ -2,24 +2,36 @@
 
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
+from app.api import account, commerce
 from app.config import settings
 from app.db.engine import engine
+from app.db.seed import load_catalogue
 from app.mcp_server.server import build_mcp_app, mcp
+from app.runtime import set_catalogue
 
 mcp_app = build_mcp_app()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    set_catalogue(await load_catalogue())
     async with mcp.session_manager.run():  # required: a mounted app's lifespan does not run
         yield
     await engine.dispose()
 
 
 app = FastAPI(title="Twiggy Genie", lifespan=lifespan)
+app.include_router(account.router)
+app.include_router(commerce.router)
+
+
+@app.exception_handler(LookupError)
+async def missing_profile(request: Request, error: LookupError):
+    return JSONResponse({"detail": str(error)}, status_code=409)
 
 
 @app.get("/api/health")
