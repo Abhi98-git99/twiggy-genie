@@ -2,11 +2,11 @@
 
 Order food from any AI assistant over MCP, or from Genie, Twiggy's own chat.
 
-| | |
-|---|---|
-| Live app | https://twiggy-genie-sygr.onrender.com |
+|              |                                                                                |
+| ------------ | ------------------------------------------------------------------------------ |
+| Live app     | https://twiggy-genie-sygr.onrender.com                                         |
 | MCP endpoint | `https://twiggy-genie-sygr.onrender.com/mcp` (Streamable HTTP, bearer token) |
-| Health | https://twiggy-genie-sygr.onrender.com/api/health |
+| Health       | https://twiggy-genie-sygr.onrender.com/api/health                              |
 
 The free host sleeps when idle, so the first request can take about a minute.
 
@@ -107,18 +107,19 @@ python -m evals.run --base-url http://localhost:8000 --concurrency 1 --rpm 10 --
 ```
 
 <!-- eval:start -->
+
 **Final run**, 26 December 2026, against the live URL, commit `f1d0843`, `gemini-3.1-flash-lite`
 ([evals/results/final.md](evals/results/final.md)):
 
-| Metric | Value |
-|---|---|
-| Task success | 55 / 56 |
-| Constraint violations | 0 |
-| Cases with an error | 0 |
-| Average tool calls per task | 3.45 |
-| Turn latency p50 / p95 | 3.42 s / 27.84 s |
-| Tokens in / out | 503,222 / 5,451 |
-| Cost per order | $0.00419 (list prices in `evals/prices.json`) |
+| Metric                      | Value                                           |
+| --------------------------- | ----------------------------------------------- |
+| Task success                | 55 / 56                                         |
+| Constraint violations       | 0                                               |
+| Cases with an error         | 0                                               |
+| Average tool calls per task | 3.45                                            |
+| Turn latency p50 / p95      | 3.42 s / 27.84 s                                |
+| Tokens in / out             | 503,222 / 5,451                                 |
+| Cost per order              | $0.00419 (list prices in `evals/prices.json`) |
 
 **The one failure, H5** (`isko do kar do`, "make this two", with an empty cart): Genie said the
 cart was empty and asked what to order, but wrote the question as text instead of calling
@@ -128,6 +129,7 @@ Earlier runs are kept: [run 1](evals/results/final-run1.md) scored 55/56 (the mo
 3 dishes in a search result for the whole menu, since fixed), and the
 [baseline](evals/results/baseline.md) 37/56, mostly from the free tier's rate limit.
 The slow p95 comes from the model: some Gemini requests stall and are retried after 20 s.
+
 <!-- eval:end -->
 
 Intents 15, 20, 29 and 34 cannot be met literally (no Biryani restaurant in Pune, Delhi or
@@ -140,21 +142,21 @@ requests are handled: suggestions answer only a bare "what should I eat?", which
 
 ## Feature status
 
-| Item | Status | Notes |
-|---|---|---|
-| M1 Sign-up, login, profile | Done | Address, diet, allergies, usual budget; one user per cart and order |
-| M2 Commerce API | Done | Filters, ETA, order lifecycle simulator, closed restaurants refused |
-| M3 MCP server | Done | 8 required tools plus `update_cart_item`; checked with MCP Inspector, not with Claude Desktop or Cursor |
-| M4 Genie agent | Done, one known miss | Eval case H5: the clarifying question is asked as plain text |
-| M5 Guardrails in code | Done | 0 violations in the final eval |
-| M6 Evals | Done | 56 cases, 55 passed; run before group orders and suggestions were added |
-| G1 Streaming and tool trace | Done | |
-| G2 "Your usual" | Done | Tried on the live site; no automated test |
-| G3 Live order tracking | Done | Server-sent events |
-| Bonus: Hinglish | Done | 5 eval cases |
-| Bonus: voice in and out | Built, not tested by voice | Browser speech APIs; not tried with a real microphone |
-| Bonus: group orders | Done | Browser test on the live site |
-| Bonus: time and weather suggestions | Done | In chat, `suggest something` goes by time only on the live site |
+| Item                                | Status                     | Notes                                                                                                     |
+| ----------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------- |
+| M1 Sign-up, login, profile          | Done                       | Address, diet, allergies, usual budget; one user per cart and order                                       |
+| M2 Commerce API                     | Done                       | Filters, ETA, order lifecycle simulator, closed restaurants refused                                       |
+| M3 MCP server                       | Done                       | 8 required tools plus `update_cart_item`; checked with MCP Inspector, not with Claude Desktop or Cursor |
+| M4 Genie agent                      | Done, one known miss       | Eval case H5: the clarifying question is asked as plain text                                              |
+| M5 Guardrails in code               | Done                       | 0 violations in the final eval                                                                            |
+| M6 Evals                            | Done                       | 56 cases, 55 passed; run before group orders and suggestions were added                                   |
+| G1 Streaming and tool trace         | Done                       |                                                                                                           |
+| G2 "Your usual"                     | Done                       | Tried on the live site; no automated test                                                                 |
+| G3 Live order tracking              | Done                       | Server-sent events                                                                                        |
+| Bonus: Hinglish                     | Done                       | 5 eval cases                                                                                              |
+| Bonus: voice in and out             | Built, not tested by voice | Browser speech APIs; not tried with a real microphone                                                     |
+| Bonus: group orders                 | Done                       | Browser test on the live site                                                                             |
+| Bonus: time and weather suggestions | Done                       | In chat, `suggest something` goes by time only on the live site                                         |
 
 ## Run it locally
 
@@ -211,22 +213,5 @@ For the browser test, set `E2E_CHANNEL=msedge` or `chrome` to use an installed b
 - Restrictions said in chat stay on the cart until the order is placed or the user presses
   "Clear cart and limits".
 - Voice input depends on the browser (Chrome and Edge have it); the button is hidden elsewhere.
-
-## AI usage log
-
-The code, tests and documents in this repository were written by **Claude Code** (Claude Sonnet
-5.6), working from the problem statement and a build prompt I gave it. Commits it wrote carry a
-`Co-Authored-By: Claude` line.
-
-| When (2026, IST) | What the AI did | What I did |
-|---|---|---|
-| 26 Dec | Built phases 0 to 7: API, MCP server, agent, web app, evals, docs | Gave the brief and build prompt, the API keys and the Render service |
-| 26 Dec | Fixed deployment and eval failures | Reported the Render build error |
-| 26 Dec | Added group orders and time/weather suggestions | Asked for both |
-| 26 Dec | Fixed the silent cart buttons and a broken diagram | Found and reported both |
-| 26 Dec | Fixed the backup model failing on the second step; made the choice stick | Added the backup key and set the switching rule |
-
-Inside the product, **Google Gemini** runs the Genie chat agent. It can propose actions; code
-decides whether they are allowed, and it cannot place an order.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for how it works and why.
